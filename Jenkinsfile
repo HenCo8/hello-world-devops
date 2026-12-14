@@ -18,20 +18,23 @@ pipeline {
             }
         }
 
-        stage('Trivy Security Scan') {
-            steps {
-                sh '''
-                    docker run --rm \
-                    -v /var/run/docker.sock:/var/run/docker.sock \
-                    -v trivy-cache:/root/.cache/ \
-                    aquasec/trivy:latest \
-                    image --scanners vuln \
-                    --exit-code 1 \
-                    --severity HIGH,CRITICAL \
-                    ${IMAGE_NAME}:${BUILD_NUMBER}
-                '''
-            }
-        }
+
+       stage('Trivy Security Scan') {
+             steps {
+        sh '''
+            docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v trivy-cache:/root/.cache/ \
+            aquasec/trivy:latest \
+            --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+            image --scanners vuln \
+            --exit-code 1 \
+            --severity HIGH,CRITICAL \
+            ${IMAGE_NAME}:${BUILD_NUMBER}
+        '''
+    }
+}
+
 
         stage('DockerHub Push') {
             steps {
