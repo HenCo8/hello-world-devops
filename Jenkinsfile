@@ -3,6 +3,7 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'henco8/hello-world'
+        HELM_VALUES = 'helm/hello-world/values.yaml'
     }
 
     stages {
@@ -67,6 +68,43 @@ pipeline {
                         docker push ${IMAGE_NAME}:latest
 
                         docker logout
+                    '''
+                }
+            }
+        }
+        stage('Update Helm Image Tag') {
+            steps {
+                sh '''
+                    sed -i \
+                        "/^image:/,/^[^ ]/ s/^  tag:.*/  tag: \\"${BUILD_NUMBER}\\"/" \
+                        ${HELM_VALUES}
+
+                    echo "Updated Helm image tag:"
+                    grep -A3 '^image:' ${HELM_VALUES}
+                '''
+            }
+        }
+
+        stage('Push Helm Update to GitHub') {
+            steps {
+                withCredentials([
+                    gitUsernamePassword(
+                        credentialsId: 'github-credentials',
+                        gitToolName: 'Default'
+                    )
+                ]) {
+                    sh '''
+                        git config user.name "Jenkins"
+                        git config user.email "jenkins@localhost"
+
+                        git add ${HELM_VALUES}
+
+                        if git diff --cached --quiet; then
+                            echo "No Helm changes to commit."
+                        else
+                            git commit -m "Update Helm image tag to ${BUILD_NUMBER}"
+                            git push origin HEAD:main
+                        fi
                     '''
                 }
             }
