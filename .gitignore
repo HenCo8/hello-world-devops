@@ -1,0 +1,24 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Trivy security reports
+trivy-report-*.txt
+
+# Temporary and system files
+*.log
+.DS_Store
+Thumbs.db
