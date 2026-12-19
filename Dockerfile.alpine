@@ -2,10 +2,15 @@ FROM python:3.12-alpine
 
 WORKDIR /app
 
+# Upgrade Alpine system packages to patched versions
+RUN apk upgrade --no-cache
+
+# Install Python dependencies
 COPY app/requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy application files
 COPY app/ .
 
 EXPOSE 5000
