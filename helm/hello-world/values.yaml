@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: henco8/hello-world
-  tag: "9"
+  tag: "10"
   pullPolicy: IfNotPresent
 
 service:
