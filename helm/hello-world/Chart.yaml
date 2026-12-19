@@ -3,4 +3,4 @@ name: hello-world
 description: Helm chart for Hello World Flask DevOps application
 type: application
 version: 1.0.0
-appVersion: "5"
+appVersion: "1.0.0"

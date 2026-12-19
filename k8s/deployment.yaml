@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-world-dev
+  namespace: hello-world-dev
+  labels:
+    app: hello-world-dev
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hello-world-dev
+  template:
+    metadata:
+      labels:
+        app: hello-world-dev
+    spec:
+      containers:
+        - name: hello-world
+          image: henco8/hello-world:11
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
